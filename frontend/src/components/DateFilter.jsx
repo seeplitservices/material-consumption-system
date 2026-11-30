@@ -12,9 +12,17 @@ export function generateMonthOptions() {
     'July', 'August', 'September', 'October', 'November', 'December'
   ];
 
-  // List current year and previous year months
-  for (let y = curYear; y >= curYear - 1; y--) {
-    for (let m = 11; m >= 0; m--) {
+  // The system starts from November 2026; previous months are removed
+  const START_YEAR = 2026;
+  const START_MONTH = 10; // November (0-indexed)
+
+  const endYear = Math.max(curYear, 2026);
+
+  for (let y = START_YEAR; y <= endYear; y++) {
+    const startM = (y === START_YEAR) ? START_MONTH : 0;
+    // For 2026, include through December so operations can bridge months seamlessly
+    const endM = (y === curYear) ? Math.max(curMonth, 11) : 11;
+    for (let m = startM; m <= endM; m++) {
       const val = `${y}-${String(m + 1).padStart(2, '0')}`;
       const isCurrent = (y === curYear && m === curMonth);
       options.push({

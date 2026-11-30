@@ -492,6 +492,7 @@ export default function Reports() {
             <span className="font-semibold text-slate-700 dark:text-slate-300">Filter Month (YYYY-MM):</span>
             <input
               type="month"
+              min="2026-11"
               value={monthFilter}
               onChange={e => setMonthFilter(e.target.value)}
               className="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-600 bg-slate-50 dark:bg-slate-900 font-mono"
