@@ -1300,7 +1300,7 @@ function getProductionSummary(specificDate, startDate, endDate) {
   };
 }
 
-function resolveDateRange(filterType, customStart, customEnd) {
+function resolveDateRange(filterType, customStart, customEnd, monthParam) {
   const now = new Date();
   const todayStr = now.toISOString().slice(0, 10);
 
@@ -1316,7 +1316,17 @@ function resolveDateRange(filterType, customStart, customEnd) {
     past.setDate(past.getDate() - 7);
     return { start: past.toISOString().slice(0, 10), end: todayStr };
   }
-  if (filterType === "this_month") {
+  if (filterType === "month" || filterType === "this_month") {
+    if (monthParam) {
+      const parts = monthParam.split("-");
+      const y = parseInt(parts[0], 10);
+      const m = parseInt(parts[1], 10);
+      const lastDay = new Date(y, m, 0).getDate();
+      return {
+        start: `${y}-${String(m).padStart(2, '0')}-01`,
+        end: `${y}-${String(m).padStart(2, '0')}-${String(lastDay).padStart(2, '0')}`
+      };
+    }
     const startM = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().slice(0, 10);
     return { start: startM, end: todayStr };
   }
@@ -1330,7 +1340,7 @@ function resolveDateRange(filterType, customStart, customEnd) {
 
 function getDashboardSummary(params) {
   const filterType = params.filter || "today";
-  const dates = resolveDateRange(filterType, params.start_date, params.end_date);
+  const dates = resolveDateRange(filterType, params.start_date, params.end_date, params.month);
   const startDate = dates.start;
   const endDate = dates.end;
 
@@ -1368,7 +1378,8 @@ function getDashboardSummary(params) {
   });
   const totalAvailStock = Object.values(matStockMap).reduce((a, b) => a + b, 0);
 
-  const sortedRecent = allEntries.slice(-10).reverse().map(e => ({
+  const txSource = filtered.length > 0 ? filtered : allEntries.slice(-10);
+  const sortedRecent = txSource.slice().reverse().map(e => ({
     entry_id: e.entry_id,
     entry_date: e.entry_date,
     job_number: e.job_number,
@@ -1400,7 +1411,7 @@ function getDashboardSummary(params) {
 
 function getDashboardCharts(params) {
   const filterType = params.filter || "this_month";
-  const dates = resolveDateRange(filterType, params.start_date, params.end_date);
+  const dates = resolveDateRange(filterType, params.start_date, params.end_date, params.month);
   const startDate = dates.start;
   const endDate = dates.end;
 

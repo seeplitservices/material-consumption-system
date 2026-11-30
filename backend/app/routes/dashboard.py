@@ -13,7 +13,7 @@ from app.sheets_client import sheets_client
 
 dashboard_bp = Blueprint("dashboard", __name__)
 
-def _resolve_date_range(filter_type: str, custom_start: str = None, custom_end: str = None):
+def _resolve_date_range(filter_type: str, custom_start: str = None, custom_end: str = None, month_param: str = None):
     now = datetime.now(timezone.utc)
     today_str = now.strftime("%Y-%m-%d")
 
@@ -25,10 +25,20 @@ def _resolve_date_range(filter_type: str, custom_start: str = None, custom_end: 
     elif filter_type == "7days":
         start_str = (now - timedelta(days=7)).strftime("%Y-%m-%d")
         return start_str, today_str
-    elif filter_type == "this_month":
+    elif filter_type in ("month", "this_month"):
+        if month_param:
+            try:
+                import calendar
+                y, m = map(int, month_param.split("-"))
+                last_day = calendar.monthrange(y, m)[1]
+                return f"{y:04d}-{m:02d}-01", f"{y:04d}-{m:02d}-{last_day:02d}"
+            except Exception:
+                pass
         start_str = now.strftime("%Y-%m-01")
         return start_str, today_str
-    elif filter_type == "custom" and custom_start and custom_end:
+    elif (filter_type == "custom" or filter_type == "month") and custom_start and custom_end:
+        return custom_start, custom_end
+    elif custom_start and custom_end:
         return custom_start, custom_end
     else:
         start_str = (now - timedelta(days=30)).strftime("%Y-%m-%d")
@@ -43,8 +53,9 @@ def get_dashboard_summary(current_user):
     filter_type = request.args.get("filter", "today")
     custom_start = request.args.get("start_date")
     custom_end = request.args.get("end_date")
+    month_param = request.args.get("month")
 
-    start_date, end_date = _resolve_date_range(filter_type, custom_start, custom_end)
+    start_date, end_date = _resolve_date_range(filter_type, custom_start, custom_end, month_param)
 
     all_entries = sheets_client.read_rows("Daily_Entries")
     stock_rows = sheets_client.read_rows("Material_Stock")
@@ -74,11 +85,12 @@ def get_dashboard_summary(current_user):
                 pass
     total_avail_stock = sum(by_mat.values())
 
+    # Sort transactions for the filtered period
     sorted_entries = sorted(
-        all_entries,
+        filtered_entries,
         key=lambda x: (x.get("entry_date", ""), x.get("created_at", "")),
         reverse=True
-    )[:10]
+    )
 
     recent_txs = [
         {
@@ -123,8 +135,9 @@ def get_dashboard_charts(current_user):
     filter_type = request.args.get("filter", "this_month")
     custom_start = request.args.get("start_date")
     custom_end = request.args.get("end_date")
+    month_param = request.args.get("month")
 
-    start_date, end_date = _resolve_date_range(filter_type, custom_start, custom_end)
+    start_date, end_date = _resolve_date_range(filter_type, custom_start, custom_end, month_param)
 
     all_entries = sheets_client.read_rows("Daily_Entries")
     materials = sheets_client.read_rows("Material_Master")

@@ -34,8 +34,16 @@ import ErrorMessage from '../components/ErrorMessage';
 import { printPDFReport } from '../utils/exportUtils';
 import { api } from '../services/api';
 
+const MONTH_NAMES = [
+  'January', 'February', 'March', 'April', 'May', 'June',
+  'July', 'August', 'September', 'October', 'November', 'December'
+];
+
 export default function Dashboard({ onNavigateToEntry }) {
-  const [filterType, setFilterType] = useState('this_month');
+  const now = new Date();
+  const currentMonthStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+  const [filterType, setFilterType] = useState('month');
+  const [selectedMonth, setSelectedMonth] = useState(currentMonthStr);
   const [startDate, setStartDate] = useState('');
   const [endDate, setEndDate] = useState('');
 
@@ -44,12 +52,22 @@ export default function Dashboard({ onNavigateToEntry }) {
   const [summaryData, setSummaryData] = useState(null);
   const [chartsData, setChartsData] = useState(null);
 
+  const formatMonthLabel = (ymStr) => {
+    if (!ymStr) return '';
+    const [y, m] = ymStr.split('-');
+    const mIdx = parseInt(m, 10) - 1;
+    return `${MONTH_NAMES[mIdx] || ''} ${y}`;
+  };
+
+  const selectedMonthLabel = formatMonthLabel(selectedMonth);
+
   const fetchDashboardData = async () => {
     setLoading(true);
     setError(null);
     try {
       const queryParams = new URLSearchParams({
         filter: filterType,
+        ...(filterType === 'month' && selectedMonth ? { month: selectedMonth } : {}),
         ...(filterType === 'custom' && startDate && endDate ? { start_date: startDate, end_date: endDate } : {})
       });
 
@@ -73,16 +91,18 @@ export default function Dashboard({ onNavigateToEntry }) {
 
   useEffect(() => {
     fetchDashboardData();
-  }, [filterType, startDate, endDate]);
+  }, [filterType, selectedMonth, startDate, endDate]);
 
   const kpis = summaryData?.kpis || {};
   const recentTxs = summaryData?.recent_transactions || [];
 
   // Download Dashboard Executive PDF Report
   const handleDownloadPDF = () => {
-    const periodLabel = filterType === 'custom'
-      ? `${startDate || 'Earliest'} to ${endDate || 'Latest'}`
-      : filterType.replace('_', ' ').toUpperCase();
+    const periodLabel = filterType === 'month'
+      ? selectedMonthLabel
+      : filterType === 'custom'
+        ? `${startDate || 'Earliest'} to ${endDate || 'Latest'}`
+        : filterType.replace('_', ' ').toUpperCase();
 
     const title = `Saravanan Electricals - Manufacturing Executive Dashboard Report (${periodLabel})`;
 
@@ -118,6 +138,11 @@ export default function Dashboard({ onNavigateToEntry }) {
         <DateFilter
           activeFilter={filterType}
           onFilterChange={setFilterType}
+          selectedMonth={selectedMonth}
+          onMonthChange={(m) => {
+            setSelectedMonth(m);
+            setFilterType('month');
+          }}
           startDate={startDate}
           endDate={endDate}
           onCustomDateChange={(s, e) => {
@@ -133,8 +158,8 @@ export default function Dashboard({ onNavigateToEntry }) {
             className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-semibold text-xs shadow-xs transition-colors"
             title="Download executive dashboard report as PDF"
           >
-            <Download className="w-3.5 h-3.5 text-red-500" />
-            <span>Download as PDF</span>
+            <Printer className="w-3.5 h-3.5 text-red-400" />
+            <span>Download {filterType === 'month' ? `${selectedMonthLabel} ` : ''}PDF</span>
           </button>
 
           <button
@@ -325,7 +350,7 @@ export default function Dashboard({ onNavigateToEntry }) {
           <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 shadow-xs">
             <div className="flex items-center justify-between mb-4">
               <h3 className="text-sm font-bold text-slate-800">
-                Recent Daily Transactions
+                {filterType === 'month' ? `${selectedMonthLabel} Material Transactions` : 'Recent Daily Transactions'}
               </h3>
               <span className="text-xs text-slate-400">Live from Google Sheets (Daily_Entries)</span>
             </div>

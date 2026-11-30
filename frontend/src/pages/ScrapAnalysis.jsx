@@ -1,11 +1,12 @@
 import React, { useState, useEffect } from 'react';
-import { Trash2, Percent, Scale, TrendingUp, AlertTriangle } from 'lucide-react';
+import { Trash2, Percent, Scale, TrendingUp, AlertTriangle, Download, Printer } from 'lucide-react';
 import KPICard from '../components/KPICard';
 import DataTable from '../components/DataTable';
 import Loading from '../components/Loading';
 import ErrorMessage from '../components/ErrorMessage';
 import Toast from '../components/Toast';
 import ConfirmDialog from '../components/ConfirmDialog';
+import { printPDFReport } from '../utils/exportUtils';
 import { api } from '../services/api';
 
 export default function ScrapAnalysis() {
@@ -91,6 +92,35 @@ export default function ScrapAnalysis() {
     }
   };
 
+  const handleDownloadPDF = () => {
+    if (!scrapRecords || !scrapRecords.length) {
+      alert('No scrap records available to download.');
+      return;
+    }
+
+    const title = 'Saravanan Electricals - Scrap Generation & Wastage Analytics Report';
+
+    const headers = [
+      { key: 'date', label: 'Date' },
+      { key: 'material_name', label: 'Batch / Material Scope' },
+      { key: 'total_input_weight_display', label: 'Input Wt (kg)' },
+      { key: 'scrap_weight_display', label: 'Scrap Wt (kg)' },
+      { key: 'net_consumption_display', label: 'Net Consumed (kg)' },
+      { key: 'wastage_percentage_display', label: 'Wastage %' },
+      { key: 'employee', label: 'Operator' },
+      { key: 'remarks', label: 'Remarks / Notes' }
+    ];
+
+    const summaryMetrics = summary ? {
+      "Total Scrap Generated": `${summary.total_scrap_weight || 0} kg`,
+      "Total Input Weight": `${summary.total_input_weight || 0} kg`,
+      "Net Material Consumed": `${summary.net_material_consumption || 0} kg`,
+      "Overall Wastage Ratio": `${summary.overall_wastage_percentage || 0}%`
+    } : null;
+
+    printPDFReport(title, headers, scrapRecords, summaryMetrics);
+  };
+
   return (
     <div className="space-y-6">
       <Toast toast={toast} onClose={() => setToast(null)} />
@@ -105,6 +135,16 @@ export default function ScrapAnalysis() {
             Formula: Net Consumption = Input Weight - Scrap Weight &bull; Wastage % = (Scrap Weight / Input Weight) × 100
           </p>
         </div>
+
+        {/* Download Scrap PDF Button */}
+        <button
+          onClick={handleDownloadPDF}
+          className="flex items-center gap-1.5 px-4 py-2 text-xs font-semibold rounded-xl bg-slate-900 hover:bg-slate-800 text-white shadow-xs transition-colors cursor-pointer"
+          title="Download scrap and wastage analytics report as PDF"
+        >
+          <Download className="w-3.5 h-3.5 text-red-500" />
+          <span>Download as PDF</span>
+        </button>
       </div>
 
       {error && <ErrorMessage error={error} onRetry={fetchScrapData} />}
@@ -156,6 +196,16 @@ export default function ScrapAnalysis() {
           title={`Scrap Records (${scrapRecords.length})`}
           exportFilename="scrap_and_wastage_records"
           pageSize={10}
+          actions={
+            <button
+              onClick={handleDownloadPDF}
+              className="flex items-center gap-1.5 px-2.5 py-1.5 text-xs font-semibold rounded-lg bg-slate-900 hover:bg-slate-800 text-white shadow-2xs transition-colors cursor-pointer"
+              title="Download / Print Scrap Report as PDF"
+            >
+              <Printer className="w-3.5 h-3.5 text-red-500" />
+              <span className="hidden sm:inline">PDF</span>
+            </button>
+          }
         />
       )}
 
