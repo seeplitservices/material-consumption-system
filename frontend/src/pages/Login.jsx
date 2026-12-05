@@ -40,7 +40,7 @@ export default function Login() {
     }
   };
 
-  const handleQuickDirector = (demoEmail, demoPass) => {
+  const handleQuick = (demoEmail, demoPass) => {
     setEmail(demoEmail);
     setPassword(demoPass);
     setError('');
@@ -71,7 +71,7 @@ export default function Login() {
             </p>
           </div>
 
-          {/* Tab Navigation: Easy Operator Sign-In vs Management Director Login */}
+          {/* Tab Navigation: Easy Operator Sign-In vs Management  Login */}
           <div className="grid grid-cols-2 p-1 bg-slate-100 rounded-xl mb-5 text-xs font-semibold">
             <button
               type="button"
@@ -88,15 +88,15 @@ export default function Login() {
 
             <button
               type="button"
-              onClick={() => { setActiveTab('director'); setError(''); }}
+              onClick={() => { setActiveTab(''); setError(''); }}
               className={`py-2 px-2.5 rounded-lg flex items-center justify-center gap-1.5 transition-all ${
-                activeTab === 'director'
+                activeTab === ''
                   ? 'bg-white text-purple-700 shadow-xs font-bold'
                   : 'text-slate-500 hover:text-slate-800'
               }`}
             >
               <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
-              <span>Director / Admin</span>
+              <span> / Admin</span>
             </button>
           </div>
 
@@ -159,9 +159,9 @@ export default function Login() {
             </div>
           )}
 
-          {/* TAB 2: Director / Administrator Secure Login (Password Protected) */}
-          {activeTab === 'director' && (
-            <form onSubmit={handleSubmitDirector} className="space-y-4">
+          {/* TAB 2:  / Administrator Secure Login (Password Protected) */}
+          {activeTab === '' && (
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div className="p-3 rounded-xl bg-purple-50/60 border border-purple-100 text-purple-950 text-[11px] flex items-center gap-2">
                 <ShieldCheck className="w-4 h-4 text-purple-600 shrink-0" />
                 <span>
@@ -179,7 +179,7 @@ export default function Login() {
                     type="email"
                     value={email}
                     onChange={e => setEmail(e.target.value)}
-                    placeholder="director@factory.com"
+                    placeholder="Director@seepl.in"
                     className="w-full pl-9 pr-3 py-2 text-xs rounded-xl border border-slate-300 bg-slate-50/70 hover:bg-slate-50 focus:bg-white text-slate-900 focus:outline-none focus:border-red-600 focus:ring-2 focus:ring-red-100 transition-all font-mono"
                     required
                   />
@@ -221,7 +221,7 @@ export default function Login() {
               <div className="pt-2">
                 <button
                   type="button"
-                  onClick={() => handleQuickDirector('director@factory.com', 'Director@123')}
+                  onClick={() => handleQuickDirector('thirumalai@seepl.in', 'Seepl@2020')}
                   className="w-full p-2 rounded-xl border border-purple-200 bg-purple-50/80 hover:bg-purple-100 text-purple-950 transition-colors text-xs flex items-center justify-center gap-2"
                 >
                   <ShieldCheck className="w-3.5 h-3.5 text-purple-600" />
