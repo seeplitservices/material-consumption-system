@@ -44,13 +44,13 @@ export default function Settings() {
         api.get('/api/settings/audit-logs?limit=50').catch(() => ({ logs: [] }))
       ]);
 
-      if (settingsRes.success) {
-        setSettings(settingsRes.settings);
-        setGoogleStatus(settingsRes.google_sheets);
-        setBaselineDate(settingsRes.settings.baseline_date || '2026-11-01');
-        setSteelDensity(String(settingsRes.settings.steel_density || '0.00000785'));
+      if (settingsRes?.success) {
+        setSettings(settingsRes.settings || {});
+        setGoogleStatus(settingsRes.google_sheets || {});
+        setBaselineDate(settingsRes.settings?.baseline_date || '2026-11-01');
+        setSteelDensity(String(settingsRes.settings?.steel_density || '0.00000785'));
       }
-      if (auditRes.logs) {
+      if (Array.isArray(auditRes?.logs)) {
         setAuditLogs(auditRes.logs);
       }
     } catch (err) {

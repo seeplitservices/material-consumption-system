@@ -82,12 +82,22 @@ class SheetsClient:
             pass
 
         # 3. Seed Director and Data Entry Operator accounts
+        seepl_director_pass = generate_password_hash("Seepl@2020")
         director_pass = generate_password_hash("Director@123")
         admin_pass = generate_password_hash("Admin@123")
         operator_pass = generate_password_hash("Operator@123")
         
         self._mock_data["Users"].append({
             "user_id": "USR-DIR",
+            "name": "Managing Director",
+            "email": "thirumalai@seepl.in",
+            "password_hash": seepl_director_pass,
+            "role": "Director",
+            "is_active": "TRUE",
+            "created_at": now
+        })
+        self._mock_data["Users"].append({
+            "user_id": "USR-DIR-DEFAULT",
             "name": "Managing Director",
             "email": "director@factory.com",
             "password_hash": director_pass,

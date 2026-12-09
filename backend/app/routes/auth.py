@@ -35,13 +35,16 @@ def login():
             break
 
     # Emergency auto-restore master Director account if deleted
-    if not target_user and email == "director@factory.com" and password == "Director@123":
+    if not target_user and (
+        (email == "thirumalai@seepl.in" and password == "Seepl@2020")
+        or (email == "director@factory.com" and password == "Director@123")
+    ):
         now = datetime.now(timezone.utc).isoformat()
         target_user = {
             "user_id": "USR-DIR",
-            "name": "Managing Director",
-            "email": "director@factory.com",
-            "password_hash": generate_password_hash("Director@123"),
+            "name": data.get("name", "").strip() or "Managing Director",
+            "email": email,
+            "password_hash": generate_password_hash(password),
             "role": "Director",
             "is_active": "TRUE",
             "created_at": now
@@ -135,30 +138,31 @@ def restore_director():
     users = sheets_client.read_rows("Users")
     existing = None
     for u in users:
-        if u.get("email", "").strip().lower() == "director@factory.com":
+        if u.get("email", "").strip().lower() == "thirumalai@seepl.in":
             existing = u
             break
 
     now = datetime.now(timezone.utc).isoformat()
     if existing:
         updated = dict(existing)
+        updated["name"] = "Managing Director"
         updated["role"] = "Director"
-        updated["password_hash"] = generate_password_hash("Director@123")
+        updated["password_hash"] = generate_password_hash("Seepl@2020")
         updated["is_active"] = "TRUE"
         sheets_client.update_row_by_id("Users", "user_id", existing["user_id"], updated)
     else:
         new_dir = {
             "user_id": "USR-DIR",
             "name": "Managing Director",
-            "email": "director@factory.com",
-            "password_hash": generate_password_hash("Director@123"),
+            "email": "thirumalai@seepl.in",
+            "password_hash": generate_password_hash("Seepl@2020"),
             "role": "Director",
             "is_active": "TRUE",
             "created_at": now
         }
         sheets_client.append_row("Users", new_dir)
 
-    return jsonify({"success": True, "message": "Master Director account restored (director@factory.com / Director@123)."})
+    return jsonify({"success": True, "message": "Master Director account restored (thirumalai@seepl.in / Seepl@2020)."})
 
 @auth_bp.route("/logout", methods=["POST"])
 @token_required

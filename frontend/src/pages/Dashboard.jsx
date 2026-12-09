@@ -94,7 +94,10 @@ export default function Dashboard({ onNavigateToEntry }) {
   }, [filterType, selectedMonth, startDate, endDate]);
 
   const kpis = summaryData?.kpis || {};
-  const recentTxs = summaryData?.recent_transactions || [];
+  const recentTxs = Array.isArray(summaryData?.recent_transactions) ? summaryData.recent_transactions : [];
+  const dailyTrendData = Array.isArray(chartsData?.daily_trend) ? chartsData.daily_trend : [];
+  const top5ConsumedData = Array.isArray(chartsData?.top_5_consumed) ? chartsData.top_5_consumed : [];
+  const stockComparisonData = Array.isArray(chartsData?.stock_comparison) ? chartsData.stock_comparison : [];
 
   // Download Dashboard Executive PDF Report
   const handleDownloadPDF = () => {
@@ -254,7 +257,7 @@ export default function Dashboard({ onNavigateToEntry }) {
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={chartsData?.daily_trend || []}>
+                  <AreaChart data={dailyTrendData}>
                     <defs>
                       <linearGradient id="colorCons" x1="0" y1="0" x2="0" y2="1">
                         <stop offset="5%" stopColor="#0284c7" stopOpacity={0.4}/>
@@ -283,7 +286,7 @@ export default function Dashboard({ onNavigateToEntry }) {
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartsData?.top_5_consumed || []} layout="vertical">
+                  <BarChart data={top5ConsumedData} layout="vertical">
                     <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                     <XAxis type="number" tick={{ fontSize: 10 }} />
                     <YAxis dataKey="material_name" type="category" tick={{ fontSize: 9 }} width={120} />
@@ -307,7 +310,7 @@ export default function Dashboard({ onNavigateToEntry }) {
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <LineChart data={chartsData?.daily_trend || []}>
+                  <LineChart data={dailyTrendData}>
                     <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                     <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                     <YAxis tick={{ fontSize: 10 }} />
@@ -331,7 +334,7 @@ export default function Dashboard({ onNavigateToEntry }) {
               </div>
               <div className="h-64 w-full">
                 <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={chartsData?.stock_comparison || []}>
+                  <BarChart data={stockComparisonData}>
                     <CartesianGrid strokeDasharray="3 3" opacity={0.15} />
                     <XAxis dataKey="material_name" tick={{ fontSize: 9 }} />
                     <YAxis tick={{ fontSize: 10 }} />

@@ -112,7 +112,7 @@ function initializeSheets() {
   const userSheet = ss.getSheetByName("Users");
   if (userSheet.getLastRow() <= 1) {
     const userRows = [
-      ["USR-DIR", "Managing Director", "director@factory.com", "Director@123", "Director", "TRUE", now],
+      ["USR-DIR", "Managing Director", "thirumalai@seepl.in", "Seepl@2020", "Director", "TRUE", now],
       ["USR-001", "Factory Administrator", "admin@factory.com", "Director@123", "Director", "TRUE", now],
       ["USR-002", "Data Entry Operator", "operator@factory.com", "Operator@123", "Employee", "TRUE", now]
     ];
@@ -364,10 +364,10 @@ function handleLogin(body) {
   let users = getSheetRows("Users");
   
   // Emergency Recovery for Master Director:
-  // If director@factory.com is used with Director@123, or if no Director/Admin account exists in Users sheet
+  // If thirumalai@seepl.in (or legacy director@factory.com) is used and missing from Users sheet
   let user = users.find(u => String(u.email).trim().toLowerCase() === email);
-  if (!user && email === "director@factory.com" && password === "Director@123") {
-    restoreDirectorAccount();
+  if (!user && ((email === "thirumalai@seepl.in" && password === "Seepl@2020") || (email === "director@factory.com" && password === "Director@123"))) {
+    restoreDirectorAccount(email, password, body.name);
     users = getSheetRows("Users");
     user = users.find(u => String(u.email).trim().toLowerCase() === email);
   }
@@ -484,28 +484,31 @@ function handleAuthMe(token) {
   };
 }
 
-function restoreDirectorAccount() {
+function restoreDirectorAccount(targetEmail, targetPassword, targetName) {
   const users = getSheetRows("Users");
   const now = new Date().toISOString();
-  const existing = users.find(u => String(u.email).trim().toLowerCase() === "director@factory.com");
+  const dirEmail = (targetEmail || "thirumalai@seepl.in").trim().toLowerCase();
+  const dirPass = targetPassword || "Seepl@2020";
+  const dirName = (targetName && String(targetName).trim()) || "Managing Director";
+  const existing = users.find(u => String(u.email).trim().toLowerCase() === dirEmail);
 
   if (existing) {
     updateSheetRow("Users", "user_id", existing.user_id, {
-      name: "Managing Director",
+      name: dirName,
       role: "Director",
-      password_hash: "Director@123",
+      password_hash: dirPass,
       is_active: "TRUE"
     });
     return {
       success: true,
-      message: "Director account restored and reset successfully (director@factory.com / Director@123)."
+      message: `Director account restored and reset successfully (${dirEmail} / ${dirPass}).`
     };
   } else {
     const newDir = {
       user_id: "USR-DIR",
-      name: "Managing Director",
-      email: "director@factory.com",
-      password_hash: "Director@123",
+      name: dirName,
+      email: dirEmail,
+      password_hash: dirPass,
       role: "Director",
       is_active: "TRUE",
       created_at: now
@@ -513,7 +516,7 @@ function restoreDirectorAccount() {
     appendSheetRow("Users", newDir);
     return {
       success: true,
-      message: "Master Director account created in Google Sheets (director@factory.com / Director@123)."
+      message: `Master Director account created in Google Sheets (${dirEmail} / ${dirPass}).`
     };
   }
 }

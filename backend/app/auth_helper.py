@@ -64,8 +64,8 @@ def director_required(f: Callable) -> Callable:
                 "success": False,
                 "error": "Authentication token is missing, expired, or invalid."
             }), 401
-        role = user.get("role", "")
-        if role not in ["Director", "Admin"]:
+        role = str(user.get("role", "")).strip().lower()
+        if role not in ["director", "admin", "administrator", "managing director"]:
             return jsonify({
                 "success": False,
                 "error": "Access denied: Managing Director privileges required to access this feature."

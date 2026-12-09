@@ -16,16 +16,19 @@ export default function DataTable({
   const [sortKey, setSortKey] = useState(null);
   const [sortDirection, setSortDirection] = useState('asc');
 
+  const safeData = useMemo(() => (Array.isArray(data) ? data.filter(item => item && typeof item === 'object') : []), [data]);
+  const safeColumns = useMemo(() => (Array.isArray(columns) ? columns : []), [columns]);
+
   // Search filter
   const filteredData = useMemo(() => {
-    if (!searchTerm.trim()) return data;
+    if (!searchTerm.trim()) return safeData;
     const term = searchTerm.toLowerCase();
-    return data.filter(item =>
+    return safeData.filter(item =>
       Object.values(item).some(
         val => val !== null && val !== undefined && String(val).toLowerCase().includes(term)
       )
     );
-  }, [data, searchTerm]);
+  }, [safeData, searchTerm]);
 
   // Sorting
   const sortedData = useMemo(() => {
@@ -125,7 +128,7 @@ export default function DataTable({
         <table className="w-full text-left border-collapse">
           <thead>
             <tr className="bg-slate-50 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700/80 text-[11px] font-semibold text-slate-500 dark:text-slate-400 uppercase tracking-wider">
-              {columns.map(col => (
+              {safeColumns.map(col => (
                 <th
                   key={col.key}
                   onClick={() => col.sortable !== false && handleSort(col.key)}
@@ -144,17 +147,17 @@ export default function DataTable({
           <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-xs">
             {paginatedData.length === 0 ? (
               <tr>
-                <td colSpan={columns.length} className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">
+                <td colSpan={safeColumns.length || 1} className="px-4 py-8 text-center text-slate-400 dark:text-slate-500">
                   No matching records found.
                 </td>
               </tr>
             ) : (
               paginatedData.map((row, idx) => (
                 <tr
-                  key={row.id || row.entry_id || row.material_id || idx}
+                  key={row.id || row.entry_id || row.material_id || row.user_id || idx}
                   className="hover:bg-slate-50/80 dark:hover:bg-slate-700/30 transition-colors text-slate-700 dark:text-slate-300"
                 >
-                  {columns.map(col => (
+                  {safeColumns.map(col => (
                     <td key={col.key} className={`px-4 py-3 ${col.className || ''}`}>
                       {col.render ? col.render(row[col.key], row) : (row[col.key] !== undefined && row[col.key] !== null ? row[col.key] : '--')}
                     </td>

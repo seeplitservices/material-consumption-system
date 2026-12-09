@@ -45,13 +45,17 @@ export function AuthProvider({ children }) {
     return () => window.removeEventListener('auth_expired', handleAuthExpired);
   }, [token]);
 
-  const login = async (email, password) => {
-    const res = await api.post('/api/auth/login', { email, password });
+  const login = async (email, password, name = '') => {
+    const res = await api.post('/api/auth/login', { email, password, name });
     if (res.success) {
-      setUser(res.user);
+      const loggedUser = {
+        ...res.user,
+        name: res.user?.name || name.trim() || 'Managing Director'
+      };
+      setUser(loggedUser);
       setToken(res.token);
       localStorage.setItem('mcwms_token', res.token);
-      localStorage.setItem('mcwms_user', JSON.stringify(res.user));
+      localStorage.setItem('mcwms_user', JSON.stringify(loggedUser));
     }
     return res;
   };
@@ -99,8 +103,9 @@ export function AuthProvider({ children }) {
     }
   };
 
-  // Director / Admin role check
-  const isDirector = user?.role === 'Director' || user?.role === 'Admin';
+  // Director / Admin role check (case-insensitive)
+  const normalizedRole = String(user?.role || '').trim().toLowerCase();
+  const isDirector = ['director', 'admin', 'administrator', 'managing director'].includes(normalizedRole);
   const isOperator = !isDirector;
 
   return (

@@ -8,13 +8,16 @@ export function exportToCSV(filename, headers, rows) {
     return;
   }
 
+  const exportCols = headers.filter(h => h && h.key !== 'select' && h.key !== 'actions');
+  const getHeaderLabel = (h) => (typeof h.label === 'string' ? h.label : h.key);
+
   const csvRows = [];
   // Header row
-  csvRows.push(headers.map(h => `"${(h.label || h.key).replace(/"/g, '""')}"`).join(','));
+  csvRows.push(exportCols.map(h => `"${getHeaderLabel(h).replace(/"/g, '""')}"`).join(','));
 
   // Data rows
   for (const row of rows) {
-    const values = headers.map(h => {
+    const values = exportCols.map(h => {
       const val = row[h.key] !== undefined && row[h.key] !== null ? row[h.key] : '';
       return `"${String(val).replace(/"/g, '""')}"`;
     });
@@ -39,15 +42,18 @@ export function exportToExcel(filename, headers, rows) {
     return;
   }
 
+  const exportCols = headers.filter(h => h && h.key !== 'select' && h.key !== 'actions');
+  const getHeaderLabel = (h) => (typeof h.label === 'string' ? h.label : h.key);
+
   let table = '<table border="1"><thead><tr>';
-  headers.forEach(h => {
-    table += `<th style="background-color:#0284c7;color:#ffffff;font-weight:bold;">${h.label || h.key}</th>`;
+  exportCols.forEach(h => {
+    table += `<th style="background-color:#0284c7;color:#ffffff;font-weight:bold;">${getHeaderLabel(h)}</th>`;
   });
   table += '</tr></thead><tbody>';
 
   rows.forEach(r => {
     table += '<tr>';
-    headers.forEach(h => {
+    exportCols.forEach(h => {
       const val = r[h.key] !== undefined && r[h.key] !== null ? r[h.key] : '';
       table += `<td>${val}</td>`;
     });

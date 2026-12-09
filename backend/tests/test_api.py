@@ -447,3 +447,27 @@ def test_custom_operator_name_entry(client):
     assert edit_res.status_code == 200
     assert edit_res.get_json()["entry"]["employee"] == "Suresh Kumar"
 
+def test_seepl_director_credentials_and_admin_access(client):
+    """
+    Test requirement:
+    - Director credentials (Managing Director / thirumalai@seepl.in / Seepl@2020)
+      authenticate successfully and can access admin/director endpoints.
+    """
+    res = client.post("/api/auth/login", json={
+        "name": "Managing Director",
+        "email": "thirumalai@seepl.in",
+        "password": "Seepl@2020"
+    })
+    assert res.status_code == 200
+    data = res.get_json()
+    assert data["success"] is True
+    assert data["user"]["name"] == "Managing Director"
+    assert data["user"]["email"] == "thirumalai@seepl.in"
+    assert data["user"]["role"] == "Director"
+
+    headers = {"Authorization": f"Bearer {data['token']}"}
+    users_res = client.get("/api/auth/users", headers=headers)
+    assert users_res.status_code == 200
+    assert users_res.get_json()["success"] is True
+
+
